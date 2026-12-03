@@ -1,0 +1,46 @@
+<article class="carte" appHoverLift [ngClass]="{ 'carte-visitee': destination.statut === 'visite' }">
+  <a
+    class="carte-visuel"
+    [routerLink]="['/destinations', destination.id]"
+    [ngStyle]="{ background: degrade }"
+    [attr.aria-label]="'Voir ' + destination.ville"
+  >
+    @if (destination.image) {
+      <img [src]="destination.image" [alt]="destination.ville" />
+    } @else {
+      <span class="carte-emoji" aria-hidden="true">{{ destination.emoji }}</span>
+    }
+    <span class="pastille" [ngClass]="'pastille-' + destination.statut">{{ libelle }}</span>
+  </a>
+
+  <div class="carte-corps">
+    <div class="carte-entete">
+      <div>
+        <h3>{{ destination.ville }}</h3>
+        <p class="pays">{{ destination.pays }} · {{ destination.continent }}</p>
+      </div>
+      <button
+        type="button"
+        class="coeur"
+        [attr.aria-label]="destination.favori ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+        (click)="favoriChange.emit(destination.id)"
+      >
+        {{ destination.favori ? '❤️' : '🤍' }}
+      </button>
+    </div>
+
+    <p class="carte-description">{{ destination.description }}</p>
+
+    <div class="carte-infos">
+      <span>💶 {{ destination.budget | budget }}</span>
+      <span>🕒 {{ destination.dureeJours | duree }}</span>
+    </div>
+
+    <div class="carte-pied">
+      <app-safety-badge [score]="destination.securite" [compact]="true" />
+      @if (destination.note > 0) {
+        <app-star-rating [note]="destination.note" />
+      }
+    </div>
+  </div>
+</article>

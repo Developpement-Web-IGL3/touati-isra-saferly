@@ -1,0 +1,43 @@
+<header class="navbar">
+  <div class="navbar-contenu">
+    <a routerLink="/" class="marque">🛡️ Saferly</a>
+
+    <nav class="navbar-liens" aria-label="Navigation principale">
+      <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
+      <a
+        routerLink="/destinations"
+        routerLinkActive="actif"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Destinations</a
+      >
+      <a routerLink="/favoris" routerLinkActive="actif">
+        Favoris
+        @if (nbFavoris() > 0) {
+          <span class="badge">{{ nbFavoris() }}</span>
+        }
+      </a>
+      <a routerLink="/destinations/nouvelle" class="btn btn-accent btn-petit">+ Ajouter</a>
+
+      <button
+        type="button"
+        class="btn-icone"
+        [attr.aria-label]="theme.sombre() ? 'Passer en mode clair' : 'Passer en mode sombre'"
+        (click)="theme.basculer()"
+      >
+        {{ theme.sombre() ? '☀️' : '🌙' }}
+      </button>
+
+      @if (auth.utilisateur(); as u) {
+        <span class="utilisateur">
+          👤 {{ u.username }}
+          @if (auth.estAdmin()) {
+            <span class="role">admin</span>
+          }
+        </span>
+        <button type="button" class="btn btn-ghost btn-petit" (click)="deconnecter()">Déconnexion</button>
+      } @else {
+        <a routerLink="/connexion" class="btn btn-ghost btn-petit">Connexion</a>
+      }
+    </nav>
+  </div>
+</header>
