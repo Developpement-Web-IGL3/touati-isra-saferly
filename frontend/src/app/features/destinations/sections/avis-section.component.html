@@ -1,0 +1,64 @@
+<section class="bloc" aria-labelledby="titre-avis">
+  <div class="bloc-entete">
+    <h2 id="titre-avis">💬 Avis des voyageurs</h2>
+    @if (avis().length > 0) {
+      <span class="bloc-resume">⭐ {{ noteMoyenne() }}/5 · {{ avis().length }} avis</span>
+    }
+  </div>
+
+  @if (auth.estConnecte()) {
+    <form class="avis-formulaire" [formGroup]="form" (ngSubmit)="publier()" novalidate>
+      <label for="avis-contenu">Partage ton expérience (conseils, pièges à éviter…)</label>
+      <textarea
+        id="avis-contenu"
+        class="champ"
+        rows="3"
+        formControlName="contenu"
+        placeholder="Quartier sûr, transports fiables, arnaques à connaître…"
+      ></textarea>
+      @if (form.controls.contenu.touched && form.controls.contenu.invalid) {
+        <p class="erreur">L'avis doit contenir entre 3 et 1000 caractères.</p>
+      }
+
+      <div class="avis-actions">
+        <app-star-rating [note]="note()" [editable]="true" (noteChange)="note.set($event)" />
+        <button type="submit" class="btn btn-primary btn-petit" [disabled]="envoiEnCours()">
+          Publier l'avis
+        </button>
+      </div>
+      @if (note() === 0 && form.controls.contenu.touched) {
+        <p class="erreur">Choisis une note de 1 à 5 étoiles.</p>
+      }
+    </form>
+  } @else {
+    <p class="aide">
+      <a routerLink="/connexion" [queryParams]="{ retour: '/destinations/' + destinationId() }">Connecte-toi</a>
+      pour publier un avis.
+    </p>
+  }
+
+  <ul class="liste-avis">
+    @for (a of avis(); track a.id) {
+      <li class="avis">
+        <div class="avis-entete">
+          <strong>{{ a.auteur }}</strong>
+          <app-star-rating [note]="a.note" />
+          <span class="aide">{{ a.date | date: 'd MMM y' }}</span>
+          @if (peutSupprimer(a)) {
+            <button
+              type="button"
+              class="lien-danger"
+              [attr.aria-label]="'Supprimer l\'avis de ' + a.auteur"
+              (click)="supprimer(a.id)"
+            >
+              Supprimer
+            </button>
+          }
+        </div>
+        <p>{{ a.contenu }}</p>
+      </li>
+    } @empty {
+      <li class="vide">Aucun avis pour le moment. Sois le premier !</li>
+    }
+  </ul>
+</section>

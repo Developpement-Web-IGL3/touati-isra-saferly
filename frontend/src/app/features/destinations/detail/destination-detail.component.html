@@ -1,0 +1,97 @@
+@if (chargement()) {
+  <p class="vide">Chargement…</p>
+} @else if (destination(); as d) {
+  <a routerLink="/destinations" class="retour">← Retour aux destinations</a>
+
+  <section class="detail-banniere" [style.background]="degrade()">
+    <span class="detail-emoji" aria-hidden="true">{{ d.emoji }}</span>
+    <div>
+      <p class="etiquette-claire">{{ d.continent }} · {{ libelle(d.statut) }}</p>
+      <h1>{{ d.ville }}</h1>
+      <p class="detail-pays">{{ d.pays }}</p>
+    </div>
+  </section>
+
+  <section class="detail-contenu">
+    <div class="detail-principal">
+      <h2>À propos</h2>
+      <p>{{ d.description }}</p>
+
+      <h2>Sécurité</h2>
+      <app-safety-badge [score]="d.securite" />
+
+      @if (d.dateDepart) {
+        <p class="encart">🗓️ Départ prévu le <strong>{{ d.dateDepart | date: 'd MMMM y' }}</strong></p>
+      }
+
+      <h2>Ma note</h2>
+      <div class="note-ligne">
+        <app-star-rating [note]="d.note" [editable]="true" (noteChange)="changerNote(d.id, $event)" />
+        <span class="aide">Clique sur une étoile pour noter (re-clique pour effacer)</span>
+      </div>
+    </div>
+
+    <aside class="detail-cote">
+      <div class="info-ligne">
+        <span>Budget</span><strong>{{ d.budget | budget }}</strong>
+      </div>
+      <div class="info-ligne">
+        <span>Durée</span><strong>{{ d.dureeJours | duree }}</strong>
+      </div>
+      <div class="info-ligne">
+        <span>Coût par jour</span><strong>{{ coutParJour() | budget }}</strong>
+      </div>
+
+      <div class="actions-colonne">
+        <button type="button" class="btn btn-ghost" (click)="basculerFavori(d.id)">
+          {{ d.favori ? '❤️ Retirer des favoris' : '🤍 Ajouter aux favoris' }}
+        </button>
+
+        @if (d.statut !== 'visite') {
+          <button type="button" class="btn btn-primary" (click)="marquerVisitee(d.id)">
+            ✅ Marquer comme visitée
+          </button>
+        }
+
+        <a [routerLink]="['/destinations', d.id, 'modifier']" class="btn btn-ghost">✏️ Modifier</a>
+
+        <!-- La suppression est réservée aux administrateurs (même règle côté API) -->
+        @if (auth.estAdmin()) {
+          @if (!confirmationSuppression()) {
+            <button type="button" class="btn btn-danger" (click)="confirmationSuppression.set(true)">
+              🗑️ Supprimer
+            </button>
+          } @else {
+            <div class="confirmation">
+              <p>Supprimer {{ d.ville }} définitivement ?</p>
+              <button type="button" class="btn btn-danger btn-petit" (click)="supprimer(d.id)">
+                Oui, supprimer
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-petit"
+                (click)="confirmationSuppression.set(false)"
+              >
+                Annuler
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </aside>
+  </section>
+
+  <app-contacts-section [destinationId]="d.id" />
+
+  @if (d.statut !== 'visite') {
+    <app-checklist [destinationId]="d.id" />
+  }
+
+  <app-avis-section [destinationId]="d.id" />
+} @else {
+  <div class="vide vide-grand">
+    <span>🧭</span>
+    <p>Cette destination n'existe pas (ou plus).</p>
+    <a routerLink="/destinations" class="btn btn-primary">Retour aux destinations</a>
+  </div>
+}

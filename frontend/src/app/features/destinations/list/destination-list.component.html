@@ -1,0 +1,93 @@
+<div class="section-titre">
+  <div>
+    <h1>{{ favorisSeulement ? 'Mes favoris' : 'Toutes les destinations' }}</h1>
+    <p class="sous-titre">
+      {{ resultats().length }} résultat(s) · budget cumulé {{ budgetTotal() | budget }}
+    </p>
+  </div>
+  <a routerLink="/destinations/nouvelle" class="btn btn-primary">+ Nouvelle destination</a>
+</div>
+
+<div class="barre-filtres">
+  <!-- Template-driven form : [ngModel] + (ngModelChange) branchés sur des signals -->
+  <input
+    type="search"
+    class="champ champ-recherche"
+    placeholder="🔍 Rechercher une ville ou un pays…"
+    aria-label="Rechercher"
+    [ngModel]="recherche()"
+    (ngModelChange)="recherche.set($event)"
+  />
+
+  <select
+    class="champ"
+    aria-label="Continent"
+    [ngModel]="continent()"
+    (ngModelChange)="continent.set($event)"
+  >
+    <option value="tous">Tous les continents</option>
+    @for (c of continents; track c) {
+      <option [value]="c">{{ c }}</option>
+    }
+  </select>
+
+  <select class="champ" aria-label="Tri" [ngModel]="tri()" (ngModelChange)="tri.set($event)">
+    <option value="ville">Trier par ville</option>
+    <option value="note">Trier par note</option>
+    <option value="budget">Trier par budget</option>
+    <option value="securite">Trier par sécurité</option>
+  </select>
+</div>
+
+<div class="barre-securite">
+  <label for="securite-min">🛡️ Sécurité minimale : <strong>{{ securiteMin() }}/5</strong></label>
+  <input
+    id="securite-min"
+    type="range"
+    min="1"
+    max="5"
+    step="1"
+    [ngModel]="securiteMin()"
+    (ngModelChange)="securiteMin.set($event)"
+  />
+</div>
+
+<div class="puces">
+  <button type="button" class="puce" [class.actif]="statut() === 'tous'" (click)="statut.set('tous')">
+    Tous
+  </button>
+  @for (s of statuts; track s.valeur) {
+    <button
+      type="button"
+      class="puce"
+      [class.actif]="statut() === s.valeur"
+      (click)="statut.set(s.valeur)"
+    >
+      {{ s.icone }} {{ s.libelle }}
+    </button>
+  }
+</div>
+
+@if (chargement()) {
+  <p class="vide">Chargement des destinations…</p>
+} @else if (erreur()) {
+  <div class="vide vide-grand">
+    <span>📡</span>
+    <p>{{ erreur() }}</p>
+    <button type="button" class="btn btn-primary" (click)="recharger()">Réessayer</button>
+  </div>
+} @else {
+  <div class="grille">
+    @for (d of resultats(); track d.id) {
+      <app-destination-card [destination]="d" (favoriChange)="basculerFavori($event)" />
+    } @empty {
+      <div class="vide vide-grand">
+        <span>🧳</span>
+        <p>Aucune destination ne correspond à ta recherche.</p>
+        <button type="button" class="btn btn-ghost" (click)="reinitialiserFiltres()">
+          Réinitialiser les filtres
+        </button>
+      </div>
+    }
+  </div>
+}
