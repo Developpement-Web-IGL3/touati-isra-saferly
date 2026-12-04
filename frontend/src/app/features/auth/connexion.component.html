@@ -1,0 +1,88 @@
+<div class="auth-carte">
+  <h1>🛡️ Saferly</h1>
+
+  <div class="onglets" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="onglet"
+      [class.actif]="mode() === 'connexion'"
+      [attr.aria-selected]="mode() === 'connexion'"
+      (click)="changerMode('connexion')"
+    >
+      Connexion
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="onglet"
+      [class.actif]="mode() === 'inscription'"
+      [attr.aria-selected]="mode() === 'inscription'"
+      (click)="changerMode('inscription')"
+    >
+      Créer un compte
+    </button>
+  </div>
+
+  @if (mode() === 'connexion') {
+    <form [formGroup]="formConnexion" (ngSubmit)="seConnecter()" novalidate>
+      <div class="groupe">
+        <label for="c-email">E-mail</label>
+        <input id="c-email" type="email" class="champ" formControlName="email" autocomplete="email" />
+        @if (formConnexion.controls.email.touched && formConnexion.controls.email.invalid) {
+          <p class="erreur">Entre une adresse e-mail valide.</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="c-password">Mot de passe</label>
+        <input id="c-password" type="password" class="champ" formControlName="password" autocomplete="current-password" />
+        @if (formConnexion.controls.password.touched && formConnexion.controls.password.invalid) {
+          <p class="erreur">Le mot de passe est obligatoire.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-plein" [disabled]="enCours()">Se connecter</button>
+    </form>
+  } @else {
+    <form [formGroup]="formInscription" (ngSubmit)="sInscrire()" novalidate>
+      <div class="groupe">
+        <label for="i-username">Nom d'utilisateur</label>
+        <input id="i-username" class="champ" formControlName="username" autocomplete="username" />
+        @if (formInscription.controls.username.touched && formInscription.controls.username.invalid) {
+          <p class="erreur">3 à 30 caractères : lettres, chiffres, _ . -</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="i-email">E-mail</label>
+        <input id="i-email" type="email" class="champ" formControlName="email" autocomplete="email" />
+        @if (formInscription.controls.email.touched && formInscription.controls.email.invalid) {
+          <p class="erreur">Entre une adresse e-mail valide.</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="i-password">Mot de passe</label>
+        <input id="i-password" type="password" class="champ" formControlName="password" autocomplete="new-password" />
+        @if (formInscription.controls.password.touched && formInscription.controls.password.invalid) {
+          <p class="erreur">8 caractères minimum avec au moins une lettre et un chiffre.</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="i-confirmation">Confirmer le mot de passe</label>
+        <input id="i-confirmation" type="password" class="champ" formControlName="confirmation" autocomplete="new-password" />
+        @if (formInscription.controls.confirmation.touched && formInscription.errors?.['differents']) {
+          <p class="erreur">Les deux mots de passe ne sont pas identiques.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-plein" [disabled]="enCours()">Créer mon compte</button>
+    </form>
+  }
+
+  <p class="aide auth-aide">
+    Lire est libre pour tout le monde. Pour ajouter, modifier ou noter, un compte est nécessaire.
+  </p>
+</div>

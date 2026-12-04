@@ -1,0 +1,185 @@
+<a routerLink="/destinations" class="retour">← Retour aux destinations</a>
+
+<h1>{{ idEdition ? 'Modifier la destination' : 'Nouvelle destination' }}</h1>
+
+<div class="form-mise-en-page">
+  <form class="formulaire" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+    <div class="ligne-2">
+      <div class="groupe">
+        <label for="ville">Ville *</label>
+        <input id="ville" class="champ" formControlName="ville" placeholder="Lisbonne" />
+        @if (champInvalide('ville')) {
+          <p class="erreur">
+            @if (form.controls.ville.errors?.['required']) {
+              La ville est obligatoire.
+            } @else if (form.controls.ville.errors?.['minlength']) {
+              Au moins 2 caractères.
+            } @else if (form.controls.ville.errors?.['chiffres']) {
+              Le nom ne doit pas contenir de chiffres.
+            }
+          </p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="pays">Pays *</label>
+        <input id="pays" class="champ" formControlName="pays" placeholder="Portugal" />
+        @if (champInvalide('pays')) {
+          <p class="erreur">
+            @if (form.controls.pays.errors?.['required']) {
+              Le pays est obligatoire.
+            } @else if (form.controls.pays.errors?.['minlength']) {
+              Au moins 2 caractères.
+            } @else if (form.controls.pays.errors?.['chiffres']) {
+              Le nom ne doit pas contenir de chiffres.
+            }
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="groupe">
+      <label for="continent">Continent</label>
+      <select id="continent" class="champ" formControlName="continent">
+        @for (c of continents; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="groupe">
+      <label for="description"
+        >Description * <small>({{ form.controls.description.value.length }}/200)</small></label
+      >
+      <textarea
+        id="description"
+        class="champ"
+        rows="3"
+        formControlName="description"
+        placeholder="Pourquoi cette destination te fait rêver ?"
+      ></textarea>
+      @if (champInvalide('description')) {
+        <p class="erreur">
+          @if (form.controls.description.errors?.['required']) {
+            La description est obligatoire.
+          } @else if (form.controls.description.errors?.['minlength']) {
+            Au moins 10 caractères.
+          } @else if (form.controls.description.errors?.['maxlength']) {
+            200 caractères maximum.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="ligne-2">
+      <div class="groupe">
+        <label for="budget">Budget (€) *</label>
+        <input id="budget" type="number" class="champ" formControlName="budget" />
+        @if (champInvalide('budget')) {
+          <p class="erreur">Le budget doit être compris entre 0 et 100 000 €.</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="duree">Durée (jours) *</label>
+        <input id="duree" type="number" class="champ" formControlName="dureeJours" />
+        @if (champInvalide('dureeJours')) {
+          <p class="erreur">La durée doit être comprise entre 1 et 90 jours.</p>
+        }
+      </div>
+    </div>
+
+    <div class="groupe">
+      <label for="securite">
+        Indice de sécurité : <strong>{{ form.controls.securite.value }}/5</strong>
+      </label>
+      <input id="securite" type="range" min="1" max="5" step="1" formControlName="securite" />
+      <p class="aide">1 = déconseillée · 3 = vigilance · 5 = très sûre</p>
+    </div>
+
+    <div class="groupe">
+      <span class="etiquette-champ" id="label-statut">Statut</span>
+      <div class="radios" role="radiogroup" aria-labelledby="label-statut">
+        @for (s of statuts; track s.valeur) {
+          <label class="radio" [class.actif]="statutActuel() === s.valeur">
+            <input type="radio" formControlName="statut" [value]="s.valeur" />
+            {{ s.icone }} {{ s.libelle }}
+          </label>
+        }
+      </div>
+    </div>
+
+    @if (statutActuel() === 'planifie') {
+      <div class="groupe">
+        <label for="dateDepart">Date de départ *</label>
+        <input id="dateDepart" type="date" class="champ" formControlName="dateDepart" />
+        @if (form.controls.dateDepart.touched || soumis()) {
+          @if (form.errors?.['dateManquante']) {
+            <p class="erreur">Une date de départ est obligatoire pour un voyage planifié.</p>
+          } @else if (form.errors?.['datePassee']) {
+            <p class="erreur">La date de départ doit être dans le futur.</p>
+          }
+        }
+      </div>
+    }
+
+    <div class="groupe">
+      <span class="etiquette-champ">Emoji</span>
+      <div class="emojis">
+        @for (e of emojis; track e) {
+          <button
+            type="button"
+            class="emoji-choix"
+            [class.actif]="apercu().emoji === e"
+            [attr.aria-label]="'Choisir ' + e"
+            (click)="choisirEmoji(e)"
+          >
+            {{ e }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="groupe">
+      <span class="etiquette-champ">Ma note</span>
+      <app-star-rating
+        [note]="form.controls.note.value"
+        [editable]="true"
+        (noteChange)="changerNote($event)"
+      />
+    </div>
+
+    <div class="groupe">
+      <label for="image">Image (URL, optionnel)</label>
+      <input id="image" class="champ" formControlName="image" placeholder="https://…" />
+      @if (champInvalide('image')) {
+        <p class="erreur">L'adresse doit commencer par http:// ou https://</p>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="enCours()">
+        {{ idEdition ? 'Enregistrer les modifications' : 'Ajouter la destination' }}
+      </button>
+      <a routerLink="/destinations" class="btn btn-ghost">Annuler</a>
+    </div>
+
+    @if (soumis() && form.invalid) {
+      <p class="erreur">Le formulaire contient des erreurs, vérifie les champs en rouge.</p>
+    }
+  </form>
+
+  <aside class="apercu">
+    <p class="etiquette">Aperçu en direct</p>
+    <div class="apercu-carte">
+      <span class="apercu-emoji" aria-hidden="true">{{ apercu().emoji }}</span>
+      <h3>{{ apercu().ville || 'Ville' }}</h3>
+      <p class="pays">{{ apercu().pays || 'Pays' }} · {{ apercu().continent }}</p>
+      <div class="carte-infos">
+        <span>💶 {{ apercu().budget ?? 0 | budget }}</span>
+        <span>🕒 {{ apercu().dureeJours ?? 0 | duree }}</span>
+      </div>
+      <app-safety-badge [score]="apercu().securite ?? 3" />
+    </div>
+  </aside>
+</div>

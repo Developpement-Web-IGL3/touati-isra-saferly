@@ -1,0 +1,68 @@
+<section class="bloc" aria-labelledby="titre-contacts">
+  <div class="bloc-entete">
+    <h2 id="titre-contacts">🚨 Contacts d'urgence</h2>
+    @if (auth.estConnecte()) {
+      <button type="button" class="btn btn-ghost btn-petit" (click)="formulaireOuvert.set(!formulaireOuvert())">
+        {{ formulaireOuvert() ? 'Fermer' : '+ Ajouter' }}
+      </button>
+    }
+  </div>
+
+  @if (formulaireOuvert()) {
+    <form class="contact-formulaire" [formGroup]="form" (ngSubmit)="ajouter()" novalidate>
+      <div class="groupe">
+        <label for="contact-libelle">Nom</label>
+        <input id="contact-libelle" class="champ" formControlName="libelle" placeholder="Ambassade de Tunisie" />
+        @if (form.controls.libelle.touched && form.controls.libelle.invalid) {
+          <p class="erreur">Le nom doit contenir entre 2 et 80 caractères.</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="contact-telephone">Téléphone</label>
+        <input id="contact-telephone" class="champ" formControlName="telephone" placeholder="+33 1 45 53 88 10" />
+        @if (form.controls.telephone.touched && form.controls.telephone.invalid) {
+          <p class="erreur">Entre un numéro valide (chiffres, espaces, + ( ) . -).</p>
+        }
+      </div>
+
+      <div class="groupe">
+        <label for="contact-categorie">Catégorie</label>
+        <select id="contact-categorie" class="champ" formControlName="categorie">
+          @for (c of categories; track c.valeur) {
+            <option [value]="c.valeur">{{ c.icone }} {{ c.libelle }}</option>
+          }
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-petit">Enregistrer le contact</button>
+    </form>
+  } @else if (!auth.estConnecte()) {
+    <p class="aide">
+      <a routerLink="/connexion" [queryParams]="{ retour: '/destinations/' + destinationId() }">Connecte-toi</a>
+      pour ajouter un contact.
+    </p>
+  }
+
+  <ul class="liste-contacts">
+    @for (c of contacts(); track c.id) {
+      <li class="contact">
+        <span class="contact-icone" aria-hidden="true">{{ icone(c.categorie) }}</span>
+        <span class="contact-nom">{{ c.libelle }}</span>
+        <a class="contact-tel" [href]="'tel:' + c.telephone">{{ c.telephone }}</a>
+        @if (auth.estConnecte()) {
+          <button
+            type="button"
+            class="lien-danger"
+            [attr.aria-label]="'Supprimer le contact ' + c.libelle"
+            (click)="supprimer(c.id)"
+          >
+            Supprimer
+          </button>
+        }
+      </li>
+    } @empty {
+      <li class="vide">Aucun contact d'urgence enregistré pour cette destination.</li>
+    }
+  </ul>
+</section>

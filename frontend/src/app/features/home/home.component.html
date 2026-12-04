@@ -1,0 +1,82 @@
+<section class="hero">
+  <div class="hero-texte">
+    <p class="hero-sur">Ton carnet de voyages sécurisé</p>
+    <h1>Voyage loin, voyage sûr.</h1>
+    <p class="hero-sous">
+      Rêve, planifie et garde le souvenir de chaque destination, avec son indice de sécurité, ses
+      contacts d'urgence et ta checklist de départ.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/destinations" class="btn btn-accent">Explorer mes destinations</a>
+      <button type="button" class="btn btn-ghost" [disabled]="!aDesReves()" (click)="surprise()">
+        🎲 Surprends-moi
+      </button>
+    </div>
+  </div>
+  <div class="hero-globe" aria-hidden="true">🌍</div>
+</section>
+
+@if (chargement()) {
+  <p class="vide">Chargement de tes destinations…</p>
+} @else if (erreur()) {
+  <div class="vide vide-grand">
+    <span>📡</span>
+    <p>{{ erreur() }}</p>
+    <button type="button" class="btn btn-primary" (click)="recharger()">Réessayer</button>
+  </div>
+} @else {
+  <section class="stats">
+    <app-stat-card icone="📍" [valeur]="total()" libelle="Destinations" />
+    <app-stat-card icone="✅" [valeur]="nbPaysVisites()" libelle="Pays visités" />
+    <app-stat-card icone="🗓️" [valeur]="budgetPlanifie() | budget" libelle="Budget des voyages planifiés" />
+    <app-stat-card icone="🛡️" [valeur]="securiteMoyenne() + ' / 5'" libelle="Indice de sécurité moyen" />
+  </section>
+
+  @if (aSurveiller().length > 0) {
+    <section class="alerte" role="alert">
+      <h2>⚠️ À surveiller avant de partir</h2>
+      <p>Ces voyages planifiés ont un indice de sécurité faible. Consulte les conseils aux voyageurs et vérifie ton assurance.</p>
+      <ul>
+        @for (d of aSurveiller(); track d.id) {
+          <li>
+            <a [routerLink]="['/destinations', d.id]">{{ d.emoji }} {{ d.ville }}, {{ d.pays }}</a>
+            <app-safety-badge [score]="d.securite" />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (prochaine(); as p) {
+    <section class="prochain">
+      <div class="prochain-emoji" aria-hidden="true">{{ p.emoji }}</div>
+      <div class="prochain-texte">
+        <p class="etiquette">Prochain départ</p>
+        <h2>{{ p.ville }}, {{ p.pays }}</h2>
+        <p>
+          Le {{ p.dateDepart | date: 'd MMMM y' }} · {{ p.dureeJours | duree }} · {{ p.budget | budget }}
+        </p>
+      </div>
+      <div class="compteur">
+        <strong>{{ joursRestants() }}</strong>
+        <span>jours restants</span>
+      </div>
+      <a [routerLink]="['/destinations', p.id]" class="btn btn-primary">Préparer le voyage</a>
+    </section>
+  }
+
+  <section>
+    <div class="section-titre">
+      <h2>Mes mieux notées</h2>
+      <a routerLink="/destinations">Tout voir →</a>
+    </div>
+
+    <div class="grille">
+      @for (d of meilleures(); track d.id) {
+        <app-destination-card [destination]="d" (favoriChange)="basculerFavori($event)" />
+      } @empty {
+        <p class="vide">Note tes destinations visitées pour les voir apparaître ici.</p>
+      }
+    </div>
+  </section>
+}
